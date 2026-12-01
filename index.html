@@ -71,11 +71,14 @@
   .stage { flex: 1; min-height: 0; position: relative; padding: 2vh 3vw 3vh; }
 
   /* 질문·QR 화면 */
-  .view-qr { height: 100%; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4vw; }
-  .big-q { font-family: var(--display); color: var(--bg-ink); font-size: clamp(2rem, 5.2vw, 6rem); line-height: 1.25; margin: 0; text-wrap: balance; min-width: 0; overflow-wrap: anywhere; }
-  .big-q small { display: block; font-family: var(--body); font-size: clamp(.9rem, 1.4vw, 1.5rem); color: var(--gold); font-weight: 700; margin-bottom: 1vh; letter-spacing: .04em; }
-  .qr-col { display: flex; flex-direction: column; align-items: center; gap: 1.5vh; }
-  #qr { background: #fff; padding: 2vh; border-radius: 16px; border: 4px solid var(--gold); line-height: 0; width: min(68vh, 42vw); }
+  .view-qr { height: 100%; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2.5vh; }
+  /* 질문은 단어(어절) 중간에서 줄이 바뀌지 않게, [대괄호]로 표시한 핵심 단어는 금색 강조 */
+  .big-q, .mid-q, .answer h1 { word-break: keep-all; overflow-wrap: break-word; }
+  .key { color: #ffd45c; font-weight: 900; padding: 0 .08em; background: linear-gradient(transparent 60%, rgba(192, 39, 45, .9) 60%, rgba(192, 39, 45, .9) 92%, transparent 92%); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+  .big-q { font-family: var(--display); color: var(--bg-ink); font-size: clamp(2.4rem, 6vw, 7rem); line-height: 1.25; margin: 0; text-wrap: balance; min-width: 0; max-width: 100%; }
+  .qno { color: #ffd45c; margin-right: .3em; }
+  .qr-col { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.5vh; }
+  #qr { background: #fff; padding: 1.6vh; border-radius: 16px; border: 4px solid var(--gold); line-height: 0; width: min(46vh, 80vw); }
   #qr img, #qr canvas { width: 100% !important; height: auto !important; image-rendering: pixelated; }
   .qr-hint { color: var(--bg-ink); font-size: clamp(1rem, 1.6vw, 1.8rem); font-weight: 700; text-align: center; }
   .qr-count { color: var(--bg-muted); font-size: clamp(.9rem, 1.3vw, 1.4rem); font-variant-numeric: tabular-nums; }
@@ -83,7 +86,7 @@
 
   /* 응답 화면 */
   .view-ans { height: 100%; display: flex; flex-direction: column; gap: 1.5vh; }
-  .mid-q { font-family: var(--display); color: var(--bg-ink); font-size: clamp(1.4rem, 3vw, 3.4rem); line-height: 1.25; margin: 0; text-wrap: balance; display: flex; align-items: baseline; gap: 1.2vw; flex-wrap: wrap; }
+  .mid-q { font-family: var(--display); color: var(--bg-ink); font-size: clamp(1.6rem, 3.6vw, 4rem); line-height: 1.25; margin: 0; text-wrap: balance; display: flex; align-items: baseline; gap: 1.2vw; flex-wrap: wrap; }
   .mid-q span.n { font-family: var(--body); font-size: .45em; color: var(--gold); font-weight: 700; white-space: nowrap; }
   .cloud-box { position: relative; flex: 1; min-height: 0; background: var(--panel); border: 4px solid var(--gold); border-radius: 18px; overflow: hidden; }
   #cloud { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -103,7 +106,6 @@
   .item button { border: 0; background: none; color: var(--warn); font-size: .85rem; padding: 2px 4px; white-space: nowrap; }
 
   @media (max-width: 760px) {
-    .view-qr { grid-template-columns: 1fr; align-content: start; }
     #qr { width: min(80vw, 50vh); }
   }
 
@@ -128,9 +130,10 @@
     <div class="brand" style="color:var(--muted)"><b>수업톡톡</b> · 실시간 워드클라우드</div>
     <h1>오늘의 질문</h1>
     <label for="qList">질문을 한 줄에 하나씩 적어 주세요</label>
-    <textarea id="qList" class="field" rows="6">올해 수업에서 가장 기억에 남는 순간은?
-수업톡톡 하면 떠오르는 단어는?
-내년 수업에서 꼭 해 보고 싶은 것은?</textarea>
+    <textarea id="qList" class="field" rows="6">올해 수업에서 가장 [기억에 남는 순간]은?
+[수업톡톡] 하면 떠오르는 단어는?
+내년 수업에서 [꼭 해 보고 싶은 것]은?</textarea>
+    <p class="hint">강조할 핵심 단어는 [대괄호]로 감싸 주세요. 화면에 금색으로 크게 보입니다.</p>
     <button class="btn" id="startBtn">시작하기 (캐롤도 함께 켜집니다)</button>
     <p class="hint">발표 중에는 리모컨이나 키보드의 → ← 키로 [질문·QR] → [응답] → 다음 질문 순서로 넘어갑니다. 응답은 약 12시간 동안 보관됩니다.</p>
   </section>
@@ -157,7 +160,7 @@
 
   <section class="stage">
     <div class="view-qr" id="viewQr">
-      <h2 class="big-q"><small id="qNo">질문 1</small><span id="qBig"></span></h2>
+      <h2 class="big-q"><span class="qno" id="qNo">질문1.</span><span id="qBig"></span></h2>
       <div class="qr-col">
         <div id="qr"></div>
         <div class="qr-hint">휴대폰 카메라로 찍고 답을 보내 주세요</div>
@@ -166,7 +169,7 @@
     </div>
 
     <div class="view-ans" id="viewAns" hidden>
-      <h2 class="mid-q"><span id="qMid"></span><span class="n"><span id="countAns">0</span>개 응답</span></h2>
+      <h2 class="mid-q"><span><span class="qno" id="qNoMid">질문1.</span><span id="qMid"></span></span><span class="n"><span id="countAns">0</span>개 응답</span></h2>
       <div class="cloud-box" id="cloudBox">
         <canvas id="cloud"></canvas>
         <div class="empty" id="empty">아직 응답이 없습니다.<br>같은 답이 많을수록 글자가 커집니다.</div>
@@ -212,14 +215,22 @@ const store = {
 };
 // 같은 답을 하나로 묶기 위한 정규화: 앞뒤 공백 제거, 연속 공백 하나로, 영문 소문자
 const norm = (s) => s.trim().replace(/\s+/g, " ").toLowerCase();
-
-if (params.get("s")) startAnswer(); else startHost();
+// 질문 글자를 넣되 [대괄호] 부분은 강조 span으로 (textContent만 사용)
+function renderQ(el, q) {
+  el.textContent = "";
+  q.split(/(\[[^\]]+\])/).forEach((part) => {
+    if (!part) return;
+    const m = /^\[([^\]]+)\]$/.exec(part);
+    if (m) { const s = document.createElement("span"); s.className = "key"; s.textContent = m[1]; el.appendChild(s); }
+    else el.appendChild(document.createTextNode(part));
+  });
+}
 
 /* ================= 응답 화면 (휴대폰) ================= */
 function startAnswer() {
   const topic = params.get("s");
   $("answer").hidden = false;
-  $("aTitle").textContent = params.get("q") || "질문에 답해 주세요";
+  renderQ($("aTitle"), params.get("q") || "질문에 답해 주세요");
   document.title = "수업톡톡 응답";
 
   $("aForm").addEventListener("submit", async (e) => {
@@ -409,9 +420,9 @@ function startHost() {
   function loadQuestion() {
     const n = session.items.length, i = session.idx, it = cur();
     $("step").textContent = `질문 ${i + 1} / ${n}`;
-    $("qNo").textContent = `질문 ${i + 1}`;
-    $("qBig").textContent = it.q;
-    $("qMid").textContent = it.q;
+    $("qNo").textContent = $("qNoMid").textContent = `질문${i + 1}.`;
+    renderQ($("qBig"), it.q);
+    renderQ($("qMid"), it.q);
     $("prevBtn").disabled = i === 0;
     $("nextBtn").disabled = i === n - 1;
     $("nextBtn").textContent = i === n - 1 ? "마지막 질문" : "다음 질문 ▶";
@@ -508,6 +519,9 @@ function startHost() {
 
   function hash(s) { let h = 0; for (const c of s) h = (h * 31 + c.codePointAt(0)) | 0; return h; }
 }
+
+// Music 등 모든 정의가 끝난 뒤에 시작해야 저장된 진행 상태를 불러올 때 오류가 나지 않는다
+if (params.get("s")) startAnswer(); else startHost();
 </script>
 </body>
 </html>
